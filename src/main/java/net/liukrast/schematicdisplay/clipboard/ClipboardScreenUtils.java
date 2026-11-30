@@ -6,6 +6,7 @@ import dev.emi.emi.api.EmiApi;
 import dev.emi.emi.api.stack.Comparison;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.bom.BoM;
+import dev.emi.emi.runtime.EmiFavorites;
 import net.liukrast.schematicdisplay.EMICreateSchematics;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
@@ -21,11 +22,35 @@ import java.util.List;
 public final class ClipboardScreenUtils {
     public static final String REAL_COUNT_KEY = "CreateEMISchematicsData";
     public static final String VIRTUAL_RECIPE_KEY = "CreateEMISchematicsVirtualRecipe";
-    private static long emi_create_schematics$recipeCounter = 0;
+    private static long recipeCounter = 0;
 
     private ClipboardScreenUtils() {}
 
-    public static void load(List<List<ClipboardEntry>> pages) {
+    public static void addToFavorites(List<List<ClipboardEntry>> pages) {
+        List<ClipboardEntry> allEntries = new ArrayList<>();
+        for (var page : pages)
+            allEntries.addAll(page);
+        allEntries.sort(Comparator.comparingInt((ClipboardEntry entry) -> entry.itemAmount).reversed());
+
+        new ArrayList<>(EmiFavorites.favorites).stream()
+                .filter(fav -> {
+                    if (!(fav.getStack() instanceof EmiStack stack)) return false;
+                    var data = stack.getItemStack().getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+                    return !data.isEmpty() && data.contains(REAL_COUNT_KEY);
+                })
+                .forEach(EmiFavorites::removeFavorite);
+
+        for (var entry : allEntries) {
+            if (entry.checked) continue;
+            ItemStack stack = entry.icon.copy();
+            stack.update(DataComponents.CUSTOM_DATA, CustomData.EMPTY, existingData ->
+                    existingData.update(tag -> tag.putLong(REAL_COUNT_KEY, entry.itemAmount))
+            );
+            EmiFavorites.addFavorite(EmiStack.of(stack).setAmount(1));
+        }
+    }
+
+    public static void openRecipeTree(List<List<ClipboardEntry>> pages) {
         List<EntryAmount> remainingEntries = collectRemainingEntries(pages);
         if (remainingEntries.isEmpty()) {
             notifyEmptyTree();
@@ -86,7 +111,7 @@ public final class ClipboardScreenUtils {
     private static ResourceLocation nextVirtualRecipeId() {
         return ResourceLocation.fromNamespaceAndPath(
                 EMICreateSchematics.MOD_ID,
-                "/clipboard/" + emi_create_schematics$recipeCounter++
+                "/clipboard/" + recipeCounter++
         );
     }
 

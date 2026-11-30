@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EmiFavorites.class)
 public abstract class EmiFavoritesMixin {
-    @Inject(method = "updateSynthetic", at = @At("TAIL"), remap = false)
+    @Inject(method = "updateSynthetic", at = @At("TAIL"), remap = false, require = 0)
     private static void emi_create_schematics$hideVirtualRootRecipe(EmiPlayerInventory inv, CallbackInfo ci) {
         if (BoM.tree == null) {
             return;

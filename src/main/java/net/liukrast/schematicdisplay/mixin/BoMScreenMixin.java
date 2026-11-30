@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(BoMScreen.class)
 public abstract class BoMScreenMixin {
-    @Inject(method = "recalculateTree", at = @At("TAIL"), remap = false)
+    @Inject(method = "recalculateTree", at = @At("TAIL"), remap = false, require = 0)
     private void emi_create_schematics$markVirtualRootProgress(CallbackInfo ci) {
         if (BoM.tree == null) {
             return;

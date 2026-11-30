@@ -20,7 +20,9 @@ import java.util.List;
 @Mixin(ClipboardScreen.class)
 public abstract class ClipboardScreenMixin extends AbstractSimiScreen {
     @Unique
-    private static final Component emi_create_schematics$TOOLTIP = Component.translatable("gui." + EMICreateSchematics.MOD_ID + ".clipboard.favourite");
+    private static final Component emi_create_schematics$FAVORITES_TOOLTIP = Component.translatable("gui." + EMICreateSchematics.MOD_ID + ".clipboard.favourite");
+    @Unique
+    private static final Component emi_create_schematics$RECIPE_TREE_TOOLTIP = Component.translatable("gui." + EMICreateSchematics.MOD_ID + ".clipboard.recipe_tree");
 
     @Shadow
     List<List<ClipboardEntry>> pages;
@@ -33,8 +35,11 @@ public abstract class ClipboardScreenMixin extends AbstractSimiScreen {
     private void init(CallbackInfo ci) {
         final int x = guiLeft;
         final int y = guiTop - 8;
-        final IconButton customButton = new IconButton(x + 234, y + 197, AllIcons.I_SCHEMATIC).withCallback(() -> ClipboardScreenUtils.load(pages));
-        customButton.setToolTip(emi_create_schematics$TOOLTIP);
-        this.addRenderableWidget(customButton);
+        final IconButton favoritesButton = new IconButton(x + 234, y + 197, AllIcons.I_WHITELIST).withCallback(() -> ClipboardScreenUtils.addToFavorites(pages));
+        favoritesButton.setToolTip(emi_create_schematics$FAVORITES_TOOLTIP);
+        this.addRenderableWidget(favoritesButton);
+        final IconButton recipeTreeButton = new IconButton(x + 234, y + 219, AllIcons.I_SCHEMATIC).withCallback(() -> ClipboardScreenUtils.openRecipeTree(pages));
+        recipeTreeButton.setToolTip(emi_create_schematics$RECIPE_TREE_TOOLTIP);
+        this.addRenderableWidget(recipeTreeButton);
     }
 }
