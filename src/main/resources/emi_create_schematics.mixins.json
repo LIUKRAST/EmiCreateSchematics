@@ -2,8 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "net.liukrast.schematicdisplay.mixin",
-  "compatibilityLevel": "JAVA_8",
-  "refmap": "emi_create_schematics.refmap.json",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ItemEmiStackMixin"
   ],

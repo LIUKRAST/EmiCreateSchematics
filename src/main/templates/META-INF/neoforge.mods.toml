@@ -17,7 +17,7 @@ config = "${mod_id}.mixins.json"
 [[dependencies."${mod_id}"]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neo_version},)"
+versionRange = "${neo_version_range}"
 ordering = "NONE"
 side = "CLIENT"
 
@@ -38,6 +38,6 @@ side = "CLIENT"
 [[dependencies."${mod_id}"]]
 modId = "emi"
 type = "required"
-versionRange = "[1.1.22+1.21.1,)"
+versionRange = "${emi_version_range}"
 ordering = "NONE"
 side = "CLIENT"
